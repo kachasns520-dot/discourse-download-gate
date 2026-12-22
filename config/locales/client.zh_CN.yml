@@ -34,6 +34,20 @@ zh_CN:
       admin:
         title: "下载门禁"
         description: "管理下载资源与网盘。WP 发文时自动同步，帖子页按授权显示按钮。"
+        export: "导出 CSV"
+        events:
+          title: "审计日志"
+          time: "时间"
+          kind: "类型"
+          resource: "资源 ID"
+          topic: "帖子 ID"
+          user: "用户 ID"
+          clear: "清空日志"
+          confirm_clear: "确定清空全部审计日志？"
+          empty: "暂无日志"
+          kinds:
+            grant: "授权"
+            reveal: "下载"
         new: "新建资源"
         new_title: "新建下载资源"
         edit_title: "编辑下载资源"

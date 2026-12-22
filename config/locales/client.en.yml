@@ -23,6 +23,20 @@ en:
       admin:
         title: "Download gate"
         description: "Manage resources and mirror links."
+        export: "Export CSV"
+        events:
+          title: "Audit log"
+          time: "Time"
+          kind: "Kind"
+          resource: "Resource ID"
+          topic: "Topic ID"
+          user: "User ID"
+          clear: "Clear log"
+          confirm_clear: "Clear all audit log entries?"
+          empty: "No entries"
+          kinds:
+            grant: "Grant"
+            reveal: "Reveal"
         new: "New resource"
         new_title: "New download resource"
         edit_title: "Edit download resource"

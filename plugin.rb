@@ -35,6 +35,8 @@ after_initialize do
   require_relative "app/controllers/discourse_download_gate/admin/resources_controller"
   require_relative "app/controllers/discourse_download_gate/admin/imports_controller"
   require_relative "app/controllers/discourse_download_gate/admin/topics_controller"
+  require_relative "app/controllers/discourse_download_gate/admin/exports_controller"
+  require_relative "app/controllers/discourse_download_gate/admin/events_controller"
   require_relative "app/controllers/discourse_download_gate/admin_pages_controller"
   require_relative "app/controllers/discourse_download_gate/syncs_controller"
   require_relative "app/controllers/discourse_download_gate/tickets_controller"
@@ -64,5 +66,8 @@ after_initialize do
     post "/dl/admin/resources/:id/toggle" => "discourse_download_gate/admin/resources#toggle"
     post "/dl/admin/import" => "discourse_download_gate/admin/imports#create"
     get "/dl/admin/topics/lookup" => "discourse_download_gate/admin/topics#show"
+    get "/dl/admin/export" => "discourse_download_gate/admin/exports#index"
+    get "/dl/admin/events" => "discourse_download_gate/admin/events#index"
+    delete "/dl/admin/events" => "discourse_download_gate/admin/events#destroy"
   end
 end

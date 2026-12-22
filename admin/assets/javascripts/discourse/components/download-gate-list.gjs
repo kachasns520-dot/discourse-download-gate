@@ -26,6 +26,10 @@ export default class DownloadGateList extends Component {
   @tracked filter = "all";
   @tracked busyId = null;
   @tracked data;
+  @tracked events = [];
+  @tracked eventTotal = 0;
+  @tracked eventsLoaded = false;
+  @tracked showEvents = false;
 
   constructor(owner, args) {
     super(owner, args);
@@ -157,6 +161,36 @@ export default class DownloadGateList extends Component {
     });
   }
 
+  @action
+  async toggleEvents() {
+    this.showEvents = !this.showEvents;
+
+    if (!this.showEvents || this.eventsLoaded) {
+      return;
+    }
+
+    const result = await ajax("/dl/admin/events", { type: "GET" });
+    this.events = (result.events || []).map((item) => ({
+      ...item,
+      kindLabel: i18n(`download_gate.admin.events.kinds.${item.kind}`),
+    }));
+    this.eventTotal = result.total || 0;
+    this.eventsLoaded = true;
+  }
+
+  @action
+  clearEvents() {
+    this.dialog.yesNoConfirm({
+      message: i18n("download_gate.admin.events.confirm_clear"),
+      didConfirm: async () => {
+        await ajax("/dl/admin/events", { type: "DELETE" });
+        this.events = [];
+        this.eventTotal = 0;
+        this.eventsLoaded = true;
+      },
+    });
+  }
+
   <template>
     <div class="download-gate-toolbar">
       <input
@@ -166,6 +200,12 @@ export default class DownloadGateList extends Component {
         value={{this.query}}
         {{on "input" this.onQuery}}
       />
+      <a
+        class="btn btn-default download-gate-export"
+        href="/dl/admin/export"
+        target="_blank"
+        rel="noopener noreferrer"
+      >{{i18n "download_gate.admin.export"}}</a>
     </div>
 
     <div class="download-gate-filters">
@@ -244,5 +284,47 @@ export default class DownloadGateList extends Component {
         <p>{{i18n "download_gate.admin.empty"}}</p>
       </div>
     {{/if}}
+
+    <div class="download-gate-events">
+      <button
+        type="button"
+        class="btn btn-default download-gate-events-toggle"
+        {{on "click" this.toggleEvents}}
+      >{{i18n "download_gate.admin.events.title"}}（{{this.eventTotal}}）</button>
+
+      {{#if this.showEvents}}
+        {{#if this.events.length}}
+        <table class="d-table download-gate-events-table">
+          <thead>
+            <tr>
+              <th>{{i18n "download_gate.admin.events.time"}}</th>
+              <th>{{i18n "download_gate.admin.events.kind"}}</th>
+              <th>{{i18n "download_gate.admin.events.resource"}}</th>
+              <th>{{i18n "download_gate.admin.events.topic"}}</th>
+              <th>{{i18n "download_gate.admin.events.user"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each this.events as |event|}}
+              <tr>
+                <td>{{event.created_at}}</td>
+                <td>{{event.kindLabel}}</td>
+                <td>{{event.resource_id}}</td>
+                <td>{{event.topic_id}}</td>
+                <td>{{event.user_id}}</td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        <button
+          type="button"
+          class="btn btn-danger btn-small download-gate-clear-events"
+          {{on "click" this.clearEvents}}
+        >{{i18n "download_gate.admin.events.clear"}}</button>
+      {{else}}
+        <p class="download-gate-muted">{{i18n "download_gate.admin.events.empty"}}</p>
+      {{/if}}
+      {{/if}}
+    </div>
   </template>
 }
