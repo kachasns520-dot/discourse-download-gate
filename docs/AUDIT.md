@@ -58,3 +58,11 @@
 - P0-1 已修：/dl/sync 与 /dl/ticket 要求 ts + nonce，时间窗 ±300 秒，Redis SETNX 10 分钟；WP 端同步发送 ts/nonce。实测重放 401、时间窗外 401；RSpec 19 例 0 失败。
 - P1-6 已修：/dlg-go/ 加 nocache_headers 与 Cache-Control: no-store。实测响应头含 no-store。
 - P1-7 部分修：密钥输入改为 password；页面仍包含管理员可见的 value，完整隐藏需改为「不回显、仅在新值时更新」。
+
+## 修复记录二（2026-12-22）
+
+- P1-2 已修：sync 用 pg_advisory_xact_lock + 事务；10 并发（唯一 nonce）全部 200，最终 1 资源 1 mirror。
+- P1-3 已修：sync 支持 mirrors[]；3 个网盘入库，reveal 返回 3 条。
+- P2-2 已修：mirrors 重建在事务内；并发 5 次 reveal 0 次空。
+- P2-5 已修：仅新建资源时置 active，暂停资源 sync 后仍 paused。
+- P1-1 已修（代码层）：sync 超时 8→3 秒；失败排 WP cron 重试最多 5 次（5 分钟间隔），成功清除计数；ticket 超时 8→5 秒。

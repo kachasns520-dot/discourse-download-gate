@@ -92,6 +92,34 @@ RSpec.describe "Download gate sync" do
     expect(response.status).to eq(401)
   end
 
+  it "creates multiple mirrors from a mirrors array" do
+    payload = sync_payload.merge(
+      mirrors: [
+        { provider: "quark", url: "https://pan.quark.cn/s/q", code: "q1" },
+        { provider: "aliyun", url: "https://www.aliyundrive.com/s/a", code: "a1" },
+      ],
+    )
+
+    post_signed "/dl/sync", JSON.generate(payload)
+    expect(response.status).to eq(200)
+
+    resource = DownloadGateResource.find_by(wp_post_id: 7244)
+    expect(resource.mirrors.count).to eq(2)
+    expect(resource.mirrors.map(&:provider)).to contain_exactly("quark", "aliyun")
+  end
+
+  it "keeps a paused resource paused on sync" do
+    DownloadGateResource.create!(
+      wp_post_id: 7244,
+      resource_key: "wp-7244",
+      status: "paused",
+    )
+
+    post_signed "/dl/sync", JSON.generate(sync_payload)
+    expect(response.status).to eq(200)
+    expect(DownloadGateResource.find_by(wp_post_id: 7244).status).to eq("paused")
+  end
+
   it "mints a ticket and consumes it once" do
     post_signed "/dl/sync", JSON.generate(sync_payload)
     post_signed "/dl/ticket", JSON.generate(ticket_payload)

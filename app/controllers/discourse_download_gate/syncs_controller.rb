@@ -15,27 +15,22 @@ module DiscourseDownloadGate
       wp_id = payload["wp_post_id"].to_i
       return render json: { ok: false, error: "missing_wp_post_id" }, status: :bad_request if wp_id <= 0
 
-      resource = DownloadGateResource.find_or_initialize_by(wp_post_id: wp_id)
-      resource.resource_key = "wp-#{wp_id}"
-      resource.wp_url = payload["wp_url"]
-      resource.title = payload["wp_title"].presence || resource.title
-      resource.file_name = payload["file_name"]
-      resource.status = "active"
-      resource.topic_id = parse_topic_id(payload["topic"]) if payload["topic"].present?
-      resource.save!
+      resource = nil
 
-      resource.mirrors.destroy_all
+      ActiveRecord::Base.transaction do
+        ActiveRecord::Base.connection.select_value("SELECT pg_advisory_xact_lock(#{wp_id})")
 
-      if payload["download_url"].present?
-        resource.mirrors.create!(
-          provider: guess_provider(payload["download_url"]),
-          label: payload["file_name"].presence || "网盘",
-          url_encrypted: DiscourseDownloadGate::Cipher.encrypt(payload["download_url"]),
-          code_encrypted: DiscourseDownloadGate::Cipher.encrypt(payload["code"].presence),
-          expires_at: parse_time(payload["expires_at"]),
-          position: 0,
-          status: "active",
-        )
+        resource = DownloadGateResource.find_or_initialize_by(wp_post_id: wp_id)
+        resource.resource_key = "wp-#{wp_id}"
+        resource.wp_url = payload["wp_url"]
+        resource.title = payload["wp_title"].presence || resource.title
+        resource.file_name = payload["file_name"]
+        resource.status = "active" if resource.new_record?
+        resource.topic_id = parse_topic_id(payload["topic"]) if payload["topic"].present?
+        resource.save!
+
+        resource.mirrors.destroy_all
+        build_mirrors(resource, payload)
       end
 
       render json: { ok: true, resource_key: resource.resource_key, topic_id: resource.topic_id }
@@ -63,6 +58,36 @@ module DiscourseDownloadGate
       return false if (Time.current.to_i - ts).abs > 300
 
       Discourse.redis.set("dlg:nonce:sync:#{nonce}", "1", nx: true, ex: 600)
+    end
+
+    def build_mirrors(resource, payload)
+      mirrors = payload["mirrors"]
+
+      if mirrors.is_a?(Array) && mirrors.any?
+        mirrors.each_with_index do |mirror, index|
+          next if !mirror.is_a?(Hash) || mirror["url"].blank?
+
+          resource.mirrors.create!(
+            provider: mirror["provider"].presence || guess_provider(mirror["url"]),
+            label: mirror["label"].presence || payload["file_name"].presence || "网盘",
+            url_encrypted: DiscourseDownloadGate::Cipher.encrypt(mirror["url"]),
+            code_encrypted: DiscourseDownloadGate::Cipher.encrypt(mirror["code"].presence),
+            expires_at: parse_time(mirror["expires_at"]),
+            position: index,
+            status: "active",
+          )
+        end
+      elsif payload["download_url"].present?
+        resource.mirrors.create!(
+          provider: guess_provider(payload["download_url"]),
+          label: payload["file_name"].presence || "网盘",
+          url_encrypted: DiscourseDownloadGate::Cipher.encrypt(payload["download_url"]),
+          code_encrypted: DiscourseDownloadGate::Cipher.encrypt(payload["code"].presence),
+          expires_at: parse_time(payload["expires_at"]),
+          position: 0,
+          status: "active",
+        )
+      end
     end
 
     def parse_topic_id(value)

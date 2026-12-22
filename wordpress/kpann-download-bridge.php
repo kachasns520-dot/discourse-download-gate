@@ -166,7 +166,7 @@ function dlg_sync($post_id)
     $sig = hash_hmac('sha256', $body, $secret);
 
     $response = wp_remote_post($base . '/dl/sync', [
-        'timeout' => 8,
+        'timeout' => 3,
         'headers' => [
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
@@ -176,10 +176,25 @@ function dlg_sync($post_id)
         'body' => $body,
     ]);
 
-    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) >= 300) {
-        error_log('DLG sync failed #' . $post_id);
+    $ok = !is_wp_error($response) && wp_remote_retrieve_response_code($response) < 300;
+
+    if (!$ok) {
+        $retries = (int) get_post_meta($post_id, '_dlg_sync_retries', true);
+
+        if ($retries < 5) {
+            update_post_meta($post_id, '_dlg_sync_retries', $retries + 1);
+            wp_schedule_single_event(time() + 300, 'dlg_retry_sync', [$post_id]);
+        }
+
+        error_log('DLG sync failed #' . $post_id . ' retry=' . $retries);
+    } else {
+        delete_post_meta($post_id, '_dlg_sync_retries');
     }
 }
+
+add_action('dlg_retry_sync', function ($post_id) {
+    dlg_sync((int) $post_id);
+});
 
 add_filter('the_content', function ($content) {
     if (!is_singular('post') || !in_the_loop() || !is_main_query() || is_feed()) {
@@ -246,7 +261,7 @@ function dlg_ticket($post_id)
     $sig = hash_hmac('sha256', $body, $secret);
 
     $response = wp_remote_post($base . '/dl/ticket', [
-        'timeout' => 8,
+        'timeout' => 5,
         'headers' => [
             'Content-Type' => 'application/json',
             'Accept' => 'application/json',
