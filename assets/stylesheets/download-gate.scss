@@ -46,3 +46,14 @@
     min-width: 100%;
   }
 }
+
+.dlg-wrap .btn {
+  border-color: transparent;
+  box-shadow: none;
+
+  &:hover,
+  &:focus {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}

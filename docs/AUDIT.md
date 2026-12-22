@@ -92,3 +92,7 @@
 - 后台新增「导出 CSV」：GET /dl/admin/export，解密后导出 wp_post_id、标题、文件名、帖子、网盘、链接、提取码、到期、状态。
 - 后台新增「审计日志」：GET /dl/admin/events 最近 100 条，DELETE /dl/admin/events 清空（支持 before 参数按时间清）。
 - 资源列表保留单条删除；导出与日志均 admin-only。
+
+## 样式修正（2026-12-22）
+
+- 去掉插件按钮的 hover/focus 多余边框：资源行操作、导出 CSV、审计日志开关、筛选按钮（选中态保留 tertiary 边框）、前台面板的打开/复制按钮。

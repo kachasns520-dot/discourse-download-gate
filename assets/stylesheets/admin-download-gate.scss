@@ -109,3 +109,27 @@
   gap: 0.5rem;
   margin-top: 1rem;
 }
+
+.download-gate-actions .btn,
+.download-gate-export,
+.download-gate-events-toggle {
+  border-color: transparent;
+  box-shadow: none;
+
+  &:hover,
+  &:focus {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.download-gate-filter:not([disabled]) {
+  border-color: transparent;
+  box-shadow: none;
+
+  &:hover,
+  &:focus {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
