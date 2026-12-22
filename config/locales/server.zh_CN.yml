@@ -1,0 +1,14 @@
+zh_CN:
+  download_gate:
+    admin:
+      title: "下载门禁"
+  site_settings:
+    download_gate_enabled: "启用下载门禁"
+    download_gate_secret: "共享密钥（必须和 WP 端一致）"
+    download_gate_token_ttl_seconds: "跳转 token 有效期（秒）"
+    download_gate_session_ttl_minutes: "按钮会话有效期（分钟）"
+    download_gate_max_reveals_per_session: "单个会话最多下载次数"
+    download_gate_require_login: "只允许登录用户下载"
+    download_gate_button_label: "默认按钮文字"
+    download_gate_landing_topics: "随机落地帖子池（多个帖子 ID）"
+    download_gate_ticket_ttl_seconds: "短码有效期（秒）"

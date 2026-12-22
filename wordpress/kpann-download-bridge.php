@@ -1,0 +1,265 @@
+<?php
+/**
+ * Plugin Name: Kpann Download Bridge
+ * Description: 下载字段、同步到 Discourse、跳转入口
+ * Version: 1.0
+ * Author: kpann
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+define('DLG_META_FILE', '_dlg_file_name');
+define('DLG_META_URL', '_dlg_url');
+define('DLG_META_CODE', '_dlg_code');
+define('DLG_META_EXPIRES', '_dlg_expires_at');
+define('DLG_META_TOPIC', '_dlg_topic');
+
+function dlg_option($key, $default = '')
+{
+    return get_option($key, $default);
+}
+
+function dlg_base()
+{
+    return untrailingslashit(dlg_option('dlg_b_base', ''));
+}
+
+function dlg_secret()
+{
+    return dlg_option('dlg_secret', '');
+}
+
+add_action('admin_menu', function () {
+    add_options_page('下载桥接', '下载桥接', 'manage_options', 'dlg-bridge', 'dlg_settings_page');
+});
+
+function dlg_settings_page()
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    if (isset($_POST['dlg_settings_nonce']) && wp_verify_nonce($_POST['dlg_settings_nonce'], 'dlg_settings')) {
+        update_option('dlg_b_base', esc_url_raw(wp_unslash($_POST['dlg_b_base'] ?? '')));
+        update_option('dlg_secret', sanitize_text_field(wp_unslash($_POST['dlg_secret'] ?? '')));
+        echo '<div class="notice notice-success"><p>已保存。</p></div>';
+    }
+
+    $base = esc_attr(dlg_option('dlg_b_base', ''));
+    $secret = esc_attr(dlg_option('dlg_secret', ''));
+    ?>
+    <div class="wrap">
+      <h1>下载桥接</h1>
+      <form method="post">
+        <?php wp_nonce_field('dlg_settings', 'dlg_settings_nonce'); ?>
+        <table class="form-table">
+          <tr>
+            <th><label for="dlg_b_base">B 站地址</label></th>
+            <td><input type="url" class="regular-text" id="dlg_b_base" name="dlg_b_base" value="<?php echo $base; ?>" placeholder="https://meta.kpoppann.com"></td>
+          </tr>
+          <tr>
+            <th><label for="dlg_secret">共享密钥</label></th>
+            <td><input type="text" class="regular-text" id="dlg_secret" name="dlg_secret" value="<?php echo $secret; ?>"></td>
+          </tr>
+        </table>
+        <?php submit_button(); ?>
+      </form>
+    </div>
+    <?php
+}
+
+add_action('add_meta_boxes', function () {
+    add_meta_box('dlg_download_box', '下载设置', 'dlg_render_box', 'post', 'normal', 'high');
+    foreach (['normal', 'advanced', 'side'] as $context) {
+        remove_meta_box('single_post_download', 'post', $context);
+    }
+}, 99);
+
+function dlg_render_box($post)
+{
+    wp_nonce_field('dlg_save', 'dlg_nonce');
+    $fields = [
+        'dlg_file_name' => ['文件名', DLG_META_FILE],
+        'dlg_url' => ['网盘链接', DLG_META_URL],
+        'dlg_code' => ['提取码', DLG_META_CODE],
+        'dlg_expires_at' => ['到期日', DLG_META_EXPIRES],
+        'dlg_topic' => ['指定 B 帖（可空）', DLG_META_TOPIC],
+    ];
+
+    echo '<table class="form-table">';
+    foreach ($fields as $name => $info) {
+        $value = esc_attr(get_post_meta($post->ID, $info[1], true));
+        echo '<tr><th><label for="' . esc_attr($name) . '">' . esc_html($info[0]) . '</label></th>';
+        echo '<td><input type="text" class="regular-text" id="' . esc_attr($name) . '" name="' . esc_attr($name) . '" value="' . $value . '"></td></tr>';
+    }
+    echo '</table>';
+    echo '<p class="description">「指定 B 帖」填完整帖子地址或帖子 ID，留空则从 B 站的随机池里选。填了网盘链接才会同步到 B 站。主题自带的下载开关不要打开。</p>';
+}
+
+add_action('save_post', function ($post_id) {
+    if (!isset($_POST['dlg_nonce']) || !wp_verify_nonce($_POST['dlg_nonce'], 'dlg_save')) {
+        return;
+    }
+
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+
+    if (wp_is_post_revision($post_id)) {
+        return;
+    }
+
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    $map = [
+        'dlg_file_name' => DLG_META_FILE,
+        'dlg_url' => DLG_META_URL,
+        'dlg_code' => DLG_META_CODE,
+        'dlg_expires_at' => DLG_META_EXPIRES,
+        'dlg_topic' => DLG_META_TOPIC,
+    ];
+
+    foreach ($map as $field => $meta) {
+        $value = isset($_POST[$field]) ? wp_unslash($_POST[$field]) : '';
+
+        if ($field === 'dlg_url') {
+            $value = esc_url_raw($value);
+        } else {
+            $value = sanitize_text_field($value);
+        }
+
+        update_post_meta($post_id, $meta, $value);
+    }
+
+    dlg_sync($post_id);
+}, 20);
+
+function dlg_sync($post_id)
+{
+    $url = get_post_meta($post_id, DLG_META_URL, true);
+    $base = dlg_base();
+    $secret = dlg_secret();
+
+    if (!$url || !$base || !$secret) {
+        return;
+    }
+
+    $payload = [
+        'wp_post_id' => $post_id,
+        'wp_url' => get_permalink($post_id),
+        'wp_title' => get_the_title($post_id),
+        'file_name' => get_post_meta($post_id, DLG_META_FILE, true),
+        'download_url' => $url,
+        'code' => get_post_meta($post_id, DLG_META_CODE, true),
+        'expires_at' => get_post_meta($post_id, DLG_META_EXPIRES, true),
+        'topic' => get_post_meta($post_id, DLG_META_TOPIC, true),
+    ];
+
+    $body = wp_json_encode($payload);
+    $sig = hash_hmac('sha256', $body, $secret);
+
+    $response = wp_remote_post($base . '/dl/sync', [
+        'timeout' => 8,
+        'headers' => [
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-DLG-Signature' => $sig,
+        ],
+        'body' => $body,
+    ]);
+
+    if (is_wp_error($response) || wp_remote_retrieve_response_code($response) >= 300) {
+        error_log('DLG sync failed #' . $post_id);
+    }
+}
+
+add_filter('the_content', function ($content) {
+    if (!is_singular('post') || !in_the_loop() || !is_main_query() || is_feed()) {
+        return $content;
+    }
+
+    $post_id = get_the_ID();
+    if (!get_post_meta($post_id, DLG_META_URL, true)) {
+        return $content;
+    }
+
+    $link = home_url('/dlg-go/' . $post_id . '/');
+    $label = get_post_meta($post_id, DLG_META_FILE, true);
+    $label = $label ? $label : '前往下载';
+
+    return $content . '<p style="margin:24px 0"><a href="' . esc_url($link) . '" style="display:inline-block;padding:12px 28px;background:#111;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">下载：' . esc_html($label) . '</a></p>';
+}, 20);
+
+add_action('init', function () {
+    add_rewrite_rule('^dlg-go/([0-9]+)/?$', 'index.php?dlg_go=$matches[1]', 'top');
+});
+
+add_filter('query_vars', function ($vars) {
+    $vars[] = 'dlg_go';
+    return $vars;
+});
+
+add_action('template_redirect', function () {
+    $id = get_query_var('dlg_go');
+    if (!$id) {
+        return;
+    }
+
+    $post_id = (int) $id;
+    if (!get_post_meta($post_id, DLG_META_URL, true)) {
+        wp_die('资源不存在。', '下载', ['response' => 404]);
+    }
+
+    $code = dlg_ticket($post_id);
+    if (!$code) {
+        wp_die('下载暂不可用，请稍后再试。', '下载', ['response' => 503]);
+    }
+
+    wp_redirect(dlg_base() . '/dl/e/' . rawurlencode($code), 302);
+    exit;
+});
+
+function dlg_ticket($post_id)
+{
+    $base = dlg_base();
+    $secret = dlg_secret();
+
+    if (!$base || !$secret) {
+        return null;
+    }
+
+    $body = wp_json_encode(['wp_post_id' => $post_id]);
+    $sig = hash_hmac('sha256', $body, $secret);
+
+    $response = wp_remote_post($base . '/dl/ticket', [
+        'timeout' => 8,
+        'headers' => [
+            'Content-Type' => 'application/json',
+            'Accept' => 'application/json',
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-DLG-Signature' => $sig,
+        ],
+        'body' => $body,
+    ]);
+
+    if (is_wp_error($response)) {
+        return null;
+    }
+
+    $data = json_decode(wp_remote_retrieve_body($response), true);
+
+    return isset($data['code']) ? $data['code'] : null;
+}
+
+register_activation_hook(__FILE__, function () {
+    flush_rewrite_rules();
+});
+
+register_deactivation_hook(__FILE__, function () {
+    flush_rewrite_rules();
+});

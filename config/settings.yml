@@ -1,0 +1,33 @@
+plugins:
+  download_gate_enabled:
+    default: true
+    client: true
+  download_gate_secret:
+    default: ""
+    secret: true
+  download_gate_token_ttl_seconds:
+    default: 300
+    min: 60
+    max: 3600
+  download_gate_session_ttl_minutes:
+    default: 30
+    min: 5
+    max: 1440
+  download_gate_max_reveals_per_session:
+    default: 5
+    min: 1
+    max: 100
+  download_gate_require_login:
+    default: false
+    client: true
+  download_gate_landing_topics:
+    type: list
+    list_type: simple
+    default: ""
+  download_gate_ticket_ttl_seconds:
+    default: 300
+    min: 60
+    max: 1800
+  download_gate_button_label:
+    default: "下载"
+    client: true

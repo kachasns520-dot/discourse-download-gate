@@ -1,0 +1,111 @@
+.download-gate-toolbar {
+  margin-bottom: 0.75rem;
+}
+
+.download-gate-toolbar .input-large {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.download-gate-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.download-gate-filter[disabled] {
+  opacity: 1;
+  font-weight: 600;
+  border-color: var(--tertiary);
+  color: var(--tertiary);
+}
+
+.download-gate-count {
+  margin-left: 0.35rem;
+  color: var(--primary-medium);
+  font-size: var(--font-down-1);
+}
+
+.download-gate-table th,
+.download-gate-table td {
+  vertical-align: middle;
+}
+
+.download-gate-actions {
+  display: flex;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.download-gate-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--font-down-1);
+  background: var(--primary-low);
+  color: var(--primary-high);
+}
+
+.download-gate-badge--active {
+  background: var(--success-low);
+  color: var(--success);
+}
+
+.download-gate-badge--paused,
+.download-gate-badge--archived {
+  background: var(--danger-low);
+  color: var(--danger);
+}
+
+.download-gate-muted {
+  color: var(--primary-medium);
+}
+
+.download-gate-empty {
+  padding: 2rem 0;
+  text-align: center;
+  color: var(--primary-medium);
+}
+
+.download-gate-form {
+  max-width: 60rem;
+}
+
+.download-gate-form .control-group {
+  margin-bottom: 1rem;
+}
+
+.download-gate-form .control-label {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.download-gate-topic {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.download-gate-topic-result {
+  margin-top: 0.35rem;
+}
+
+.download-gate-mirror-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--primary-low);
+}
+
+.download-gate-add-mirror {
+  margin-top: 0.75rem;
+}
+
+.download-gate-form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}

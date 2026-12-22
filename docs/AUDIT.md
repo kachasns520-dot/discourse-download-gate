@@ -1,0 +1,54 @@
+# 审计与实测记录（2026-12-22）
+
+环境：Discourse dev 23.165.248.117:3000；WordPress 正式站 kpoppann.com。
+
+## 基线
+
+- RSpec：15 examples, 0 failures
+- RuboCop：28 files, 0 offenses
+
+## 实测通过
+
+| 场景 | 结果 |
+|---|---|
+| 直访 HTML / JSON / RSS | 0 命中（按钮、网盘 URL、提取码） |
+| 全链路 | ticket 12 位 → entry 302 → status 有项 → reveal 有链接 |
+| 短码二次使用 | 410 |
+| 短码 TTL 1 秒 | 410 |
+| 篡改 HMAC / payload | 403 / 403 |
+| 篡改 cookie | items 为空 |
+| 越权 reveal / status | 403 / 空 |
+| 会话限流 | 5×200，第 6 次 429 |
+| IP 上限 | 预置 60 后 429 |
+| 并发抢码 | 1×302，9×410 |
+| 随机池空 | 404 纯文本，不 500 |
+| 回收站帖子 | Topic.find_by 返回 nil，走回退 |
+| 手机 390px | scrollWidth 375，无横向溢出 |
+
+## 未通过
+
+| 编号 | 问题 | 证据 |
+|---|---|---|
+| P0-1 | /dl/sync 与 /dl/ticket 可无限重放 | sync 两次 200；ticket 两次返回不同 code |
+| P1-1 | WP 保存被 /dl/sync 阻塞，失败只写日志 | wp-plugin.php:138、165-178 |
+| P1-2 | 并发 /dl/sync 返回 500/422 | 10 并发：5×200、2×422、3×500 |
+| P1-3 | WP→B 同步只支持一个网盘 | mirrors[] 被忽略，DB 只 1 条 |
+| P1-4 | 落地帖不校验分类权限 | entries_controller.rb:59-74 |
+| P1-5 | IP 限流可被 X-Forwarded-For 绕过 | 伪造 XFF 后生成新 ip_hash |
+| P1-6 | /dlg-go/ 302 无 no-store | wp-plugin.php:207-225 |
+| P1-7 | 密钥明文存 wp_options 且回显 | wp-plugin.php:46、64 |
+| P2-1 | 过期镜像仍显示按钮 | status 有项，reveal mirrors:[] |
+| P2-2 | mirrors 重建窗口偶发空 | 并发 30 次 reveal，1 次空 |
+| P2-3 | 同浏览器两资源互相覆盖会话 | 第二个资源进入后第一个 topic 返回空 |
+| P2-4 | Throttle incr/expire 非原子 | throttle.rb:5-10 |
+| P2-5 | sync 强制 active，覆盖手动暂停 | syncs_controller.rb:18 |
+| P2-6 | 清空「指定 B 帖」不生效 | syncs_controller.rb:19 |
+| P2-7 | ensure_same_origin 依赖 base_url | base_controller.rb:17-23 |
+
+## 修复优先级
+
+1. P0-1：payload 加 ts + nonce，验签后校验时间窗与 Redis SETNX
+2. P1-1/P1-2：WP 改非阻塞 + 重试；sync 改 upsert + 行锁
+3. P1-3：sync 支持 mirrors[]
+4. P1-4：落地帖用 Guardian.can_see? 过滤
+5. P1-5/P1-6/P1-7：反代 XFF、302 no-store、密钥不回显
