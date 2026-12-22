@@ -3,7 +3,7 @@
 module DiscourseDownloadGate
   class SyncsController < BaseController
     skip_before_action :ensure_same_origin
-    before_action :verify_signature
+    before_action :verify_hmac_signature!
 
     def create
       payload = JSON.parse(request.raw_post)
@@ -18,7 +18,7 @@ module DiscourseDownloadGate
       resource = nil
 
       ActiveRecord::Base.transaction do
-        ActiveRecord::Base.connection.select_value("SELECT pg_advisory_xact_lock(#{wp_id})")
+        ActiveRecord::Base.connection.execute("SELECT pg_advisory_xact_lock(#{wp_id})")
 
         resource = DownloadGateResource.find_or_initialize_by(wp_post_id: wp_id)
         resource.resource_key = "wp-#{wp_id}"
@@ -26,7 +26,7 @@ module DiscourseDownloadGate
         resource.title = payload["wp_title"].presence || resource.title
         resource.file_name = payload["file_name"]
         resource.status = "active" if resource.new_record?
-        resource.topic_id = parse_topic_id(payload["topic"]) if payload["topic"].present?
+        resource.topic_id = parse_topic_id(payload["topic"]) if payload.key?("topic")
         resource.save!
 
         resource.mirrors.destroy_all
@@ -39,17 +39,6 @@ module DiscourseDownloadGate
     end
 
     private
-
-    def verify_signature
-      body = request.raw_post
-      given = request.headers["X-DLG-Signature"].to_s
-      expected =
-        OpenSSL::HMAC.hexdigest("SHA256", SiteSetting.download_gate_secret.to_s, body)
-
-      if given.blank? || !ActiveSupport::SecurityUtils.secure_compare(given, expected)
-        raise Discourse::InvalidAccess
-      end
-    end
 
     def fresh_request?(payload)
       ts = payload["ts"].to_i

@@ -9,6 +9,10 @@ module DiscourseDownloadGate
         text = params[:csv].to_s
         return render json: { ok: false, error: "empty" }, status: :bad_request if text.blank?
 
+        if text.bytesize > 2.megabytes
+          return render json: { ok: false, error: "too_large" }, status: :payload_too_large
+        end
+
         created = 0
         updated = 0
         errors = []

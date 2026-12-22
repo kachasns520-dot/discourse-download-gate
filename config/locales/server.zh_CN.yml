@@ -8,6 +8,7 @@ zh_CN:
     download_gate_token_ttl_seconds: "跳转 token 有效期（秒）"
     download_gate_session_ttl_minutes: "按钮会话有效期（分钟）"
     download_gate_max_reveals_per_session: "单个会话最多下载次数"
+    download_gate_max_reveals_per_resource_hour: "单个资源每小时最多下载次数"
     download_gate_require_login: "只允许登录用户下载"
     download_gate_button_label: "默认按钮文字"
     download_gate_landing_topics: "随机落地帖子池（多个帖子 ID）"

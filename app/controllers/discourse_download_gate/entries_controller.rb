@@ -19,22 +19,31 @@ module DiscourseDownloadGate
       topic = pick_topic(resource)
       return render plain: "没有可用的落地帖子。", status: :not_found if topic.nil?
 
-      sid = DiscourseDownloadGate::SessionStore.create(resource.resource_key, landing_topic_id: topic.id)
-      expires_at = SiteSetting.download_gate_session_ttl_minutes.to_i.minutes.from_now
+      sid = session_id
 
-      cookies.encrypted[:dlg_sid] = {
-        value: sid,
-        httponly: true,
-        secure: request.ssl?,
-        same_site: :lax,
-        expires: expires_at,
-      }
-      cookies[:_bypass_cache] = {
-        value: "1",
-        httponly: true,
-        same_site: :lax,
-        expires: expires_at,
-      }
+      unless sid.present? &&
+               DiscourseDownloadGate::SessionStore.grant(sid, resource.resource_key, topic.id)
+        sid =
+          DiscourseDownloadGate::SessionStore.create(
+            resource.resource_key,
+            landing_topic_id: topic.id,
+          )
+        expires_at = SiteSetting.download_gate_session_ttl_minutes.to_i.minutes.from_now
+
+        cookies.encrypted[:dlg_sid] = {
+          value: sid,
+          httponly: true,
+          secure: request.ssl?,
+          same_site: :lax,
+          expires: expires_at,
+        }
+        cookies[:_bypass_cache] = {
+          value: "1",
+          httponly: true,
+          same_site: :lax,
+          expires: expires_at,
+        }
+      end
 
       redirect_to "/t/#{topic.slug}/#{topic.id}"
     end

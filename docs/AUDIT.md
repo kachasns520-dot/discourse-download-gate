@@ -70,3 +70,15 @@
 ## 修复记录三（2026-12-22）
 
 - P1-4 已修：落地帖选择只接受 regular archetype、非 read_restricted 分类、Guardian.new.can_see? 为真的帖子。实测私密分类帖子匿名访问 404，entry 回退到公开池 872。
+
+## 修复记录四（2026-12-22）
+
+- P1-5：加按资源限流（默认 200 次/小时），IP 被伪造时仍有限；反代需把 X-Forwarded-For 覆盖为 $remote_addr，Cloudflare 用 CF-Connecting-IP。
+- P1-7 完整：密钥输入不回显，留空保持原值。
+- P2-1：status 过滤无可用 mirror 的资源，过期资源不再显示按钮。
+- P2-3：同一浏览器复用 dlg_sid，session 存 topic→resource 映射，两个落地页都保留。
+- P2-4：Throttle 改 Lua 原子 INCR+TTL。
+- P2-6：payload 带空 topic 时清空 topic_id。
+- P2-7：ensure_same_origin 同时接受 request.base_url 与 Discourse.base_url。
+- P3：CSV 上限 2MB；log_event 失败写 Rails.logger。
+- RSpec 26 例 0 失败，RuboCop 0。

@@ -17,7 +17,23 @@ module DiscourseDownloadGate
     def ensure_same_origin
       origin = request.headers["Origin"]
       return if origin.blank?
-      return if origin == request.base_url
+
+      allowed = [request.base_url]
+      allowed << Discourse.base_url if Discourse.respond_to?(:base_url)
+      allowed = allowed.compact.map { |url| url.to_s.chomp("/") }
+
+      return if allowed.include?(origin.chomp("/"))
+
+      raise Discourse::InvalidAccess
+    end
+
+    def verify_hmac_signature!
+      body = request.raw_post
+      given = request.headers["X-DLG-Signature"].to_s
+      expected =
+        OpenSSL::HMAC.hexdigest("SHA256", SiteSetting.download_gate_secret.to_s, body)
+
+      return if given.present? && ActiveSupport::SecurityUtils.secure_compare(given, expected)
 
       raise Discourse::InvalidAccess
     end
@@ -49,8 +65,8 @@ module DiscourseDownloadGate
         ua_hash: ua_hash,
         kind: kind,
       )
-    rescue StandardError
-      nil
+    rescue StandardError => e
+      Rails.logger.warn("[download_gate] event log failed: #{e.class}: #{e.message}")
     end
   end
 end

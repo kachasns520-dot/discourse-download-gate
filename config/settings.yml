@@ -17,6 +17,10 @@ plugins:
     default: 5
     min: 1
     max: 100
+  download_gate_max_reveals_per_resource_hour:
+    default: 200
+    min: 1
+    max: 10000
   download_gate_require_login:
     default: false
     client: true

@@ -8,6 +8,8 @@ en:
     download_gate_token_ttl_seconds: "Jump token TTL (seconds)"
     download_gate_session_ttl_minutes: "Button session TTL (minutes)"
     download_gate_max_reveals_per_session: "Max downloads per session"
+    download_gate_max_reveals_per_resource_hour: "Max downloads per resource per hour"
+    download_gate_max_reveals_per_resource_hour: "Max downloads per resource per hour"
     download_gate_require_login: "Require login to download"
     download_gate_button_label: "Default button label"
     download_gate_landing_topics: "Random landing topic pool"

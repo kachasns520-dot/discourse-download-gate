@@ -43,12 +43,16 @@ function dlg_settings_page()
 
     if (isset($_POST['dlg_settings_nonce']) && wp_verify_nonce($_POST['dlg_settings_nonce'], 'dlg_settings')) {
         update_option('dlg_b_base', esc_url_raw(wp_unslash($_POST['dlg_b_base'] ?? '')));
-        update_option('dlg_secret', sanitize_text_field(wp_unslash($_POST['dlg_secret'] ?? '')));
+
+        $new_secret = sanitize_text_field(wp_unslash($_POST['dlg_secret'] ?? ''));
+        if ($new_secret !== '') {
+            update_option('dlg_secret', $new_secret);
+        }
         echo '<div class="notice notice-success"><p>已保存。</p></div>';
     }
 
     $base = esc_attr(dlg_option('dlg_b_base', ''));
-    $secret = esc_attr(dlg_option('dlg_secret', ''));
+    $has_secret = dlg_secret() !== '';
     ?>
     <div class="wrap">
       <h1>下载桥接</h1>
@@ -61,9 +65,10 @@ function dlg_settings_page()
           </tr>
           <tr>
             <th><label for="dlg_secret">共享密钥</label></th>
-            <td><input type="password" class="regular-text" id="dlg_secret" name="dlg_secret" value="<?php echo $secret; ?>" autocomplete="new-password"></td>
+            <td><input type="password" class="regular-text" id="dlg_secret" name="dlg_secret" value="" placeholder="<?php echo $has_secret ? '已保存，留空保持不变' : '粘贴共享密钥'; ?>" autocomplete="new-password"></td>
           </tr>
         </table>
+        <p class="description">密钥保存后不再回显；要更换时直接填新的，留空表示保持原值。</p>
         <?php submit_button(); ?>
       </form>
     </div>

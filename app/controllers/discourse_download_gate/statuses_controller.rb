@@ -9,13 +9,18 @@ module DiscourseDownloadGate
       keys = grants
       return render json: { items: [] } if keys.empty?
 
-      landing = DiscourseDownloadGate::SessionStore.landing_topic_id(session_id)
-      if landing.present? && landing.to_i != topic_id
-        return render json: { items: [] }
-      end
+      landing = DiscourseDownloadGate::SessionStore.landing_map(session_id)
+      key = landing[topic_id.to_s]
+      return render json: { items: [] } if key.blank? || !keys.include?(key)
 
       resources =
-        DownloadGateResource.active.where(resource_key: keys).order(:id)
+        DownloadGateResource
+          .active
+          .where(resource_key: key)
+          .joins(:mirrors)
+          .merge(DownloadGateMirror.usable)
+          .reorder(nil)
+          .distinct
 
       items =
         resources.map do |resource|
