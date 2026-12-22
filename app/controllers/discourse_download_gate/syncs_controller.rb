@@ -7,6 +7,11 @@ module DiscourseDownloadGate
 
     def create
       payload = JSON.parse(request.raw_post)
+
+      unless fresh_request?(payload)
+        return render json: { ok: false, error: "stale_request" }, status: :unauthorized
+      end
+
       wp_id = payload["wp_post_id"].to_i
       return render json: { ok: false, error: "missing_wp_post_id" }, status: :bad_request if wp_id <= 0
 
@@ -49,6 +54,15 @@ module DiscourseDownloadGate
       if given.blank? || !ActiveSupport::SecurityUtils.secure_compare(given, expected)
         raise Discourse::InvalidAccess
       end
+    end
+
+    def fresh_request?(payload)
+      ts = payload["ts"].to_i
+      nonce = payload["nonce"].to_s
+      return false if ts <= 0 || nonce.blank?
+      return false if (Time.current.to_i - ts).abs > 300
+
+      Discourse.redis.set("dlg:nonce:sync:#{nonce}", "1", nx: true, ex: 600)
     end
 
     def parse_topic_id(value)

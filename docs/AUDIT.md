@@ -52,3 +52,9 @@
 3. P1-3：sync 支持 mirrors[]
 4. P1-4：落地帖用 Guardian.can_see? 过滤
 5. P1-5/P1-6/P1-7：反代 XFF、302 no-store、密钥不回显
+
+## 修复记录（2026-12-22）
+
+- P0-1 已修：/dl/sync 与 /dl/ticket 要求 ts + nonce，时间窗 ±300 秒，Redis SETNX 10 分钟；WP 端同步发送 ts/nonce。实测重放 401、时间窗外 401；RSpec 19 例 0 失败。
+- P1-6 已修：/dlg-go/ 加 nocache_headers 与 Cache-Control: no-store。实测响应头含 no-store。
+- P1-7 部分修：密钥输入改为 password；页面仍包含管理员可见的 value，完整隐藏需改为「不回显、仅在新值时更新」。

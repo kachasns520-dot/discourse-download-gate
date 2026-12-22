@@ -61,7 +61,7 @@ function dlg_settings_page()
           </tr>
           <tr>
             <th><label for="dlg_secret">共享密钥</label></th>
-            <td><input type="text" class="regular-text" id="dlg_secret" name="dlg_secret" value="<?php echo $secret; ?>"></td>
+            <td><input type="password" class="regular-text" id="dlg_secret" name="dlg_secret" value="<?php echo $secret; ?>" autocomplete="new-password"></td>
           </tr>
         </table>
         <?php submit_button(); ?>
@@ -159,6 +159,9 @@ function dlg_sync($post_id)
         'topic' => get_post_meta($post_id, DLG_META_TOPIC, true),
     ];
 
+    $payload['ts'] = time();
+    $payload['nonce'] = bin2hex(random_bytes(16));
+
     $body = wp_json_encode($payload);
     $sig = hash_hmac('sha256', $body, $secret);
 
@@ -220,6 +223,8 @@ add_action('template_redirect', function () {
         wp_die('下载暂不可用，请稍后再试。', '下载', ['response' => 503]);
     }
 
+    nocache_headers();
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     wp_redirect(dlg_base() . '/dl/e/' . rawurlencode($code), 302);
     exit;
 });
@@ -233,7 +238,11 @@ function dlg_ticket($post_id)
         return null;
     }
 
-    $body = wp_json_encode(['wp_post_id' => $post_id]);
+    $body = wp_json_encode([
+        'wp_post_id' => $post_id,
+        'ts' => time(),
+        'nonce' => bin2hex(random_bytes(16)),
+    ]);
     $sig = hash_hmac('sha256', $body, $secret);
 
     $response = wp_remote_post($base . '/dl/ticket', [

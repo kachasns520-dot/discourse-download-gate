@@ -25,8 +25,8 @@ RSpec.describe "Download gate sync" do
          }
   end
 
-  let(:sync_body) do
-    JSON.generate(
+  def sync_payload(overrides = {})
+    {
       wp_post_id: 7244,
       wp_url: "https://example.com/7244.html",
       wp_title: "测试下载",
@@ -34,11 +34,17 @@ RSpec.describe "Download gate sync" do
       download_url: "https://pan.baidu.com/s/1abc",
       code: "ab12",
       expires_at: "2027-01-31",
-    )
+      ts: Time.current.to_i,
+      nonce: SecureRandom.hex(8),
+    }.merge(overrides)
+  end
+
+  def ticket_payload(overrides = {})
+    { wp_post_id: 7244, ts: Time.current.to_i, nonce: SecureRandom.hex(8) }.merge(overrides)
   end
 
   it "creates a resource and its mirror" do
-    post_signed "/dl/sync", sync_body
+    post_signed "/dl/sync", JSON.generate(sync_payload)
     expect(response.status).to eq(200)
 
     resource = DownloadGateResource.find_by(wp_post_id: 7244)
@@ -49,8 +55,9 @@ RSpec.describe "Download gate sync" do
   end
 
   it "rejects a bad signature" do
+    body = JSON.generate(sync_payload)
     post "/dl/sync",
-         params: sync_body,
+         params: body,
          headers: {
            "Content-Type" => "application/json",
            "Accept" => "application/json",
@@ -62,10 +69,32 @@ RSpec.describe "Download gate sync" do
     expect(DownloadGateResource.count).to eq(0)
   end
 
+  it "rejects a replayed sync request" do
+    body = JSON.generate(sync_payload)
+
+    post_signed "/dl/sync", body
+    expect(response.status).to eq(200)
+
+    post_signed "/dl/sync", body
+    expect(response.status).to eq(401)
+  end
+
+  it "rejects a sync request with an old timestamp" do
+    body = JSON.generate(sync_payload(ts: Time.current.to_i - 600))
+    post_signed "/dl/sync", body
+    expect(response.status).to eq(401)
+  end
+
+  it "rejects a sync request without a nonce" do
+    payload = sync_payload
+    payload.delete(:nonce)
+    post_signed "/dl/sync", JSON.generate(payload)
+    expect(response.status).to eq(401)
+  end
+
   it "mints a ticket and consumes it once" do
-    post_signed "/dl/sync", sync_body
-    ticket_body = JSON.generate(wp_post_id: 7244)
-    post_signed "/dl/ticket", ticket_body
+    post_signed "/dl/sync", JSON.generate(sync_payload)
+    post_signed "/dl/ticket", JSON.generate(ticket_payload)
 
     expect(response.status).to eq(200)
     code = response.parsed_body["code"]
@@ -79,9 +108,19 @@ RSpec.describe "Download gate sync" do
     expect(response.status).to eq(410)
   end
 
+  it "rejects a replayed ticket request" do
+    post_signed "/dl/sync", JSON.generate(sync_payload)
+    body = JSON.generate(ticket_payload)
+
+    post_signed "/dl/ticket", body
+    expect(response.status).to eq(200)
+
+    post_signed "/dl/ticket", body
+    expect(response.status).to eq(401)
+  end
+
   it "rejects a ticket for an unknown post" do
-    ticket_body = JSON.generate(wp_post_id: 999999)
-    post_signed "/dl/ticket", ticket_body
+    post_signed "/dl/ticket", JSON.generate(ticket_payload(wp_post_id: 999999))
     expect(response.status).to eq(404)
   end
 end
