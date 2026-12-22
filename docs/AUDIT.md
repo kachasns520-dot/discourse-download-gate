@@ -66,3 +66,7 @@
 - P2-2 已修：mirrors 重建在事务内；并发 5 次 reveal 0 次空。
 - P2-5 已修：仅新建资源时置 active，暂停资源 sync 后仍 paused。
 - P1-1 已修（代码层）：sync 超时 8→3 秒；失败排 WP cron 重试最多 5 次（5 分钟间隔），成功清除计数；ticket 超时 8→5 秒。
+
+## 修复记录三（2026-12-22）
+
+- P1-4 已修：落地帖选择只接受 regular archetype、非 read_restricted 分类、Guardian.new.can_see? 为真的帖子。实测私密分类帖子匿名访问 404，entry 回退到公开池 872。

@@ -151,4 +151,36 @@ RSpec.describe "Download gate sync" do
     post_signed "/dl/ticket", JSON.generate(ticket_payload(wp_post_id: 999999))
     expect(response.status).to eq(404)
   end
+
+  it "skips a topic in a private category and falls back to the public pool" do
+    private_category = Fabricate(:category, read_restricted: true)
+    private_topic = Fabricate(:topic, category: private_category)
+    Fabricate(:post, topic: private_topic)
+
+    public_topic = Fabricate(:topic)
+    Fabricate(:post, topic: public_topic)
+    SiteSetting.download_gate_landing_topics = public_topic.id.to_s
+
+    resource = DownloadGateResource.create!(
+      wp_post_id: 7244,
+      resource_key: "wp-7244",
+      title: "私密落地测试",
+      file_name: "p.zip",
+      status: "active",
+      topic_id: private_topic.id,
+    )
+    resource.mirrors.create!(
+      provider: "baidu",
+      label: "p.zip",
+      url_encrypted: DiscourseDownloadGate::Cipher.encrypt("https://pan.baidu.com/s/1P"),
+      status: "active",
+    )
+
+    post_signed "/dl/ticket", JSON.generate(ticket_payload)
+    code = response.parsed_body["code"]
+
+    get "/dl/e/#{code}"
+    expect(response.status).to eq(302)
+    expect(response.location).to include("/t/#{public_topic.slug}/#{public_topic.id}")
+  end
 end

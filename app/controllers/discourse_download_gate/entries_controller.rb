@@ -59,7 +59,7 @@ module DiscourseDownloadGate
     def pick_topic(resource)
       if resource.topic_id.present?
         topic = Topic.find_by(id: resource.topic_id)
-        return topic if topic && topic.posts.exists?
+        return topic if usable_topic?(topic)
       end
 
       ids = landing_topic_ids
@@ -67,10 +67,19 @@ module DiscourseDownloadGate
 
       ids.shuffle.each do |id|
         topic = Topic.find_by(id: id)
-        return topic if topic && topic.posts.exists?
+        return topic if usable_topic?(topic)
       end
 
       nil
+    end
+
+    def usable_topic?(topic)
+      return false if topic.nil?
+      return false if topic.archetype != "regular"
+      return false if topic.category&.read_restricted?
+      return false unless Guardian.new.can_see?(topic)
+
+      topic.posts.exists?
     end
   end
 end
