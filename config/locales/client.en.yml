@@ -3,7 +3,7 @@ en:
     download_gate:
       button: "Download"
       open: "Open"
-      copy: "Copy link and code"
+      copy: "Copy code"
       copied: "Copied"
       code_label: "Code: "
       empty: "No link available"

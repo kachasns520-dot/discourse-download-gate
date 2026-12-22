@@ -82,3 +82,7 @@
 - P2-7：ensure_same_origin 同时接受 request.base_url 与 Discourse.base_url。
 - P3：CSV 上限 2MB；log_event 失败写 Rails.logger。
 - RSpec 26 例 0 失败，RuboCop 0。
+
+## 交互修正（2026-12-22）
+
+- 复制按钮改为只复制提取码本身（裸码，无“提取码：”前缀、无链接）；没有提取码时隐藏该按钮；链接用“打开”按钮直接打开。

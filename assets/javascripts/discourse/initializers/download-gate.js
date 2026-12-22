@@ -98,9 +98,7 @@ function buildPanel(wrap, mirrors) {
     copy.className = "btn btn-default dlg-copy";
     copy.textContent = I18n.t("download_gate.copy");
     copy.addEventListener("click", () => {
-      const text = mirror.code
-        ? mirror.url + "\n" + I18n.t("download_gate.code_label") + mirror.code
-        : mirror.url;
+      const text = mirror.code || "";
       copyText(text).then(() => {
         copy.textContent = I18n.t("download_gate.copied");
         window.setTimeout(() => {
@@ -109,6 +107,10 @@ function buildPanel(wrap, mirrors) {
       });
     });
     row.appendChild(copy);
+
+    if (!mirror.code) {
+      copy.style.display = "none";
+    }
 
     panel.appendChild(row);
   });
