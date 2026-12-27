@@ -147,10 +147,14 @@ function reveal(wrap, resourceKey) {
     data: { resource_key: resourceKey },
   })
     .then((result) => buildPanel(wrap, result.mirrors || []))
-    .catch(() => {
+    .catch((error) => {
       const note = document.createElement("div");
       note.className = "dlg-note";
-      note.textContent = i18n("download_gate.failed");
+      const status = error?.status || error?.jqXHR?.status;
+      note.textContent =
+        status === 429 || error?.responseJSON?.error === "rate_limited"
+          ? i18n("download_gate.rate_limited")
+          : i18n("download_gate.failed");
       wrap.appendChild(note);
     });
 }

@@ -10,6 +10,7 @@ en:
       code_label: "Code: "
       empty: "No link available"
       failed: "Failed, try again later"
+      rate_limited: "Too many requests, please try again later"
   admin_js:
     admin:
       site_settings:

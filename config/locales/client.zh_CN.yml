@@ -10,6 +10,7 @@ zh_CN:
       code_label: "提取码："
       empty: "暂无可用链接"
       failed: "获取失败，请稍后再试"
+      rate_limited: "请求过于频繁，请稍后再试"
   admin_js:
     admin:
       site_settings:
