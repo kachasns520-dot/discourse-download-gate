@@ -278,7 +278,7 @@ add_filter('the_content', function ($content) {
 
     $link = home_url('/dlg-go/' . $post_id . '/');
 
-    return $content . '<div class="dlg-ad-isolated" style="margin-block:150px"><a class="dlg-link" href="' . esc_url($link) . '" style="display:inline-block;padding:12px 28px;background:#111;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">' . esc_html__('资料下载（网盘中转）', 'kpann-download-bridge') . '</a></div>';
+    return $content . '<div class="dlg-ad-isolated" style="margin:24px 0"><a class="dlg-link" href="' . esc_url($link) . '" style="display:inline-block;padding:12px 28px;background:#111;color:#fff;border-radius:6px;text-decoration:none;font-weight:600">' . esc_html__('资料下载（网盘中转）', 'kpann-download-bridge') . '</a></div>';
 }, 20);
 
 add_action('init', function () {
