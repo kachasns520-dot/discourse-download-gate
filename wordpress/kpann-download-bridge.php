@@ -132,7 +132,7 @@ function dlg_render_box($post)
         echo '<td><input type="text" class="regular-text" id="' . esc_attr($name) . '" name="' . esc_attr($name) . '" value="' . $value . '"></td></tr>';
     }
     echo '</table>';
-    echo '<p class="description">' . esc_html__('「指定 B 帖」填完整帖子地址或帖子 ID，留空则从 B 站的随机池里选。填了网盘链接才会同步到 B 站。只有已发布文章才会开放下载，草稿和私密文章不会同步为可下载状态。', 'kpann-download-bridge') . '</p>';
+    echo '<p class="description">' . esc_html__('「指定 B 帖」填完整帖子地址或帖子 ID，留空则从 B 站的随机池里选。填了网盘链接才会同步到 B 站。只有已发布文章才会对外显示下载按钮；草稿和私密文章不对外同步，管理员在预览时可以看到按钮用于检查。', 'kpann-download-bridge') . '</p>';
 }
 
 add_action('save_post', function ($post_id) {
@@ -271,7 +271,8 @@ add_filter('the_content', function ($content) {
     }
 
     $post_id = get_the_ID();
-    if (get_post_status($post_id) !== 'publish' || !get_post_meta($post_id, DLG_META_URL, true)) {
+    $can_preview = is_preview() && current_user_can('edit_post', $post_id);
+    if ((get_post_status($post_id) !== 'publish' && !$can_preview) || !get_post_meta($post_id, DLG_META_URL, true)) {
         return $content;
     }
 
@@ -297,7 +298,8 @@ add_action('template_redirect', function () {
 
     $post_id = (int) $id;
     $post = get_post($post_id);
-    if (!$post || $post->post_status !== 'publish' || !get_post_meta($post_id, DLG_META_URL, true)) {
+    $can_preview = current_user_can('edit_post', $post_id);
+    if (!$post || ($post->post_status !== 'publish' && !$can_preview) || !get_post_meta($post_id, DLG_META_URL, true)) {
         wp_die(esc_html__('资源不存在。', 'kpann-download-bridge'), esc_html__('下载', 'kpann-download-bridge'), ['response' => 404]);
     }
 
