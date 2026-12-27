@@ -15,6 +15,7 @@
 - Token HMAC 使用完整 64 位 hex，并校验 `iat/exp` 关系。
 - `download_gate_require_login` 在 `/dl/e/:code`、`/dl/v1/status`、`/dl/v1/reveal`、`/dl/v1/claim` 全链路生效。
 - Cookie 统一 `HttpOnly`、`SameSite=Lax`，HTTPS/force_https 下 `Secure`；`_bypass_cache` 同步安全属性。
+- A 站带下载按钮页面、`/dlg-go/` 跳转及 B 站 `/dl/e` 中转响应增加 `Referrer-Policy: no-referrer`，不把来源域名传给 B 站或 Google。
 - WP 草稿/私密/回收站文章不再对外开放下载或同步为 active；`/dlg-go` 对公开访问校验 `publish` 状态；管理员在草稿预览时可看到按钮并验证跳转。
 
 ### 性能与稳定性

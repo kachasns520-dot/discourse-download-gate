@@ -63,6 +63,20 @@ add_action('admin_menu', function () {
     add_options_page(__('下载桥接', 'kpann-download-bridge'), __('下载桥接', 'kpann-download-bridge'), 'manage_options', 'dlg-bridge', 'dlg_settings_page');
 });
 
+add_action('send_headers', function () {
+    $post_id = get_queried_object_id();
+    if ($post_id && is_singular('post') && get_post_meta($post_id, DLG_META_URL, true)) {
+        header('Referrer-Policy: no-referrer');
+    }
+});
+
+add_action('wp_head', function () {
+    $post_id = get_the_ID();
+    if ($post_id && is_singular('post') && get_post_meta($post_id, DLG_META_URL, true)) {
+        echo '<meta name="referrer" content="no-referrer">' . "\n";
+    }
+});
+
 function dlg_settings_page()
 {
     if (!current_user_can('manage_options')) {
@@ -298,6 +312,7 @@ add_action('template_redirect', function () {
 
     $post_id = (int) $id;
     $post = get_post($post_id);
+    header('Referrer-Policy: no-referrer');
     $can_preview = current_user_can('edit_post', $post_id);
     if (!$post || ($post->post_status !== 'publish' && !$can_preview) || !get_post_meta($post_id, DLG_META_URL, true)) {
         wp_die(esc_html__('资源不存在。', 'kpann-download-bridge'), esc_html__('下载', 'kpann-download-bridge'), ['response' => 404]);

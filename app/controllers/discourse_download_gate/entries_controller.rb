@@ -53,6 +53,7 @@ module DiscourseDownloadGate
         }
       end
 
+      response.set_header("Referrer-Policy", "no-referrer")
       redirect_to "/t/#{topic.slug}/#{topic.id}"
     end
 
