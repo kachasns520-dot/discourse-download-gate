@@ -35,3 +35,29 @@ class DownloadGateResource < ActiveRecord::Base
     errors.add(:topic_id, :invalid) unless Topic.exists?(id: topic_id)
   end
 end
+
+# == Schema Information
+#
+# Table name: download_gate_resources
+#
+#  id            :bigint           not null, primary key
+#  file_name     :string
+#  note          :text
+#  resource_key  :string           not null
+#  status        :string           default("active"), not null
+#  title         :string
+#  wp_url        :string
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#  created_by_id :integer
+#  topic_id      :integer
+#  updated_by_id :integer
+#  wp_post_id    :integer
+#
+# Indexes
+#
+#  index_download_gate_resources_on_resource_key  (resource_key) UNIQUE
+#  index_download_gate_resources_on_status        (status)
+#  index_download_gate_resources_on_topic_id      (topic_id)
+#  index_download_gate_resources_on_wp_post_id    (wp_post_id) UNIQUE
+#

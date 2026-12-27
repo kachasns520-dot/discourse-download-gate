@@ -53,3 +53,28 @@ class DownloadGateMirror < ActiveRecord::Base
     errors.add(:url_encrypted, :invalid)
   end
 end
+
+# == Schema Information
+#
+# Table name: download_gate_mirrors
+#
+#  id                :bigint           not null, primary key
+#  code_encrypted    :text
+#  expires_at        :datetime
+#  label             :string
+#  last_check_status :string
+#  last_checked_at   :datetime
+#  position          :integer          default(0), not null
+#  provider          :string           not null
+#  status            :string           default("active"), not null
+#  url_encrypted     :text
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  resource_id       :integer          not null
+#
+# Indexes
+#
+#  index_download_gate_mirrors_on_expires_at   (expires_at)
+#  index_download_gate_mirrors_on_resource_id  (resource_id)
+#  index_download_gate_mirrors_on_status       (status)
+#

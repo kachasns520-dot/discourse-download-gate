@@ -1,6 +1,7 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
+import  DownloadGateAdminActions from "../components/download-gate-admin-actions";
 
-const PLUGIN_ID = "download-gate";
+const PLUGIN_ID = "discourse-download-gate";
 
 export default {
   name: "download-gate-admin-nav",
@@ -20,6 +21,11 @@ export default {
           description: "download_gate.admin.description",
         },
       ]);
+
+      api.renderInOutlet(
+        "admin-plugin-config-page-actions-discourse-download-gate",
+        DownloadGateAdminActions
+      );
     });
   },
 };
