@@ -1,10 +1,12 @@
 zh_CN:
   js:
     download_gate:
-      button: "下载"
+      button: "资料下载（网盘中转）"
       open: "打开"
       copy: "复制提取码"
       copied: "已复制"
+      copy_failed: "复制失败"
+      manual_copy: "请手动复制提取码：%{code}"
       code_label: "提取码："
       empty: "暂无可用链接"
       failed: "获取失败，请稍后再试"
@@ -16,9 +18,11 @@ zh_CN:
         download_gate_token_ttl_seconds: "跳转 token 有效期"
         download_gate_session_ttl_minutes: "按钮会话有效期"
         download_gate_max_reveals_per_session: "单个会话最多下载次数"
+        download_gate_max_reveals_per_resource_hour: "单个资源每小时最多下载次数"
         download_gate_require_login: "只允许登录用户下载"
-        download_gate_button_label: "默认按钮文字"
+        download_gate_button_label: "默认按钮文字（留空使用本地化文案）"
         download_gate_landing_topics: "随机落地帖子池"
+        download_gate_fallback_topic_id: "兜底落地帖子 ID"
         download_gate_ticket_ttl_seconds: "短码有效期"
     download_gate:
       providers:
@@ -34,6 +38,7 @@ zh_CN:
       admin:
         title: "下载门禁"
         description: "管理下载资源与网盘。WP 发文时自动同步，帖子页按授权显示按钮。"
+        entry: "下载资源"
         export: "导出 CSV"
         events:
           title: "审计日志"

@@ -1,9 +1,14 @@
 .dlg-wrap {
-  margin: 1rem 0;
+  margin-block: 150px;
   padding: 0.85rem 1rem;
   border: 1px solid var(--primary-low);
   border-radius: 8px;
   background: var(--secondary-very-high);
+}
+
+.dlg-ad-isolated {
+  clear: both;
+  contain: layout style;
 }
 
 .dlg-actions {
@@ -41,7 +46,7 @@
   font-size: var(--font-down-1);
 }
 
-@media (max-width: 40rem) {
+@media (width <= 40rem) {
   .dlg-mirror-label {
     min-width: 100%;
   }

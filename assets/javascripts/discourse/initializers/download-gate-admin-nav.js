@@ -1,5 +1,5 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
-import  DownloadGateAdminActions from "../components/download-gate-admin-actions";
+import DownloadGateAdminActions from "../components/download-gate-admin-actions.gjs";
 
 const PLUGIN_ID = "discourse-download-gate";
 

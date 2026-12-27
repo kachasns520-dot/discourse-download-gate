@@ -1,6 +1,6 @@
-import { withPluginApi } from "discourse/lib/plugin-api";
 import { ajax } from "discourse/lib/ajax";
-import I18n from "I18n";
+import { withPluginApi } from "discourse/lib/plugin-api";
+import { i18n } from "discourse-i18n";
 
 const HASH_PREFIX = "#dlg=";
 const WRAP_CLASS = "dlg-wrap";
@@ -44,20 +44,37 @@ function claimFromHash() {
   return claimPromise;
 }
 
-function copyText(text) {
-  if (navigator.clipboard?.writeText) {
-    return navigator.clipboard.writeText(text);
-  }
-
+function copyWithExecCommand(text) {
   const area = document.createElement("textarea");
   area.value = text;
   area.style.position = "fixed";
   area.style.opacity = "0";
+  area.style.left = "-9999px";
   document.body.appendChild(area);
+  area.focus();
   area.select();
-  document.execCommand("copy");
+
+  let copied;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    copied = false;
+  }
   area.remove();
-  return Promise.resolve();
+  return copied;
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return copyWithExecCommand(text);
+    }
+  }
+
+  return copyWithExecCommand(text);
 }
 
 function buildPanel(wrap, mirrors) {
@@ -69,7 +86,7 @@ function buildPanel(wrap, mirrors) {
   if (!mirrors.length) {
     const empty = document.createElement("div");
     empty.className = "dlg-note";
-    empty.textContent = I18n.t("download_gate.empty");
+    empty.textContent = i18n("download_gate.empty");
     panel.appendChild(empty);
     wrap.appendChild(panel);
     return;
@@ -87,7 +104,7 @@ function buildPanel(wrap, mirrors) {
     const open = document.createElement("button");
     open.type = "button";
     open.className = "btn btn-default dlg-open";
-    open.textContent = I18n.t("download_gate.open");
+    open.textContent = i18n("download_gate.open");
     open.addEventListener("click", () => {
       window.open(mirror.url, "_blank", "noopener,noreferrer");
     });
@@ -96,15 +113,19 @@ function buildPanel(wrap, mirrors) {
     const copy = document.createElement("button");
     copy.type = "button";
     copy.className = "btn btn-default dlg-copy";
-    copy.textContent = I18n.t("download_gate.copy");
-    copy.addEventListener("click", () => {
+    copy.textContent = i18n("download_gate.copy");
+    copy.addEventListener("click", async () => {
       const text = mirror.code || "";
-      copyText(text).then(() => {
-        copy.textContent = I18n.t("download_gate.copied");
+      const copied = await copyText(text);
+      if (copied) {
+        copy.textContent = i18n("download_gate.copied");
         window.setTimeout(() => {
-          copy.textContent = I18n.t("download_gate.copy");
+          copy.textContent = i18n("download_gate.copy");
         }, 1600);
-      });
+      } else {
+        copy.textContent = i18n("download_gate.manual_copy", { code: text });
+        copy.title = text;
+      }
     });
     row.appendChild(copy);
 
@@ -129,24 +150,68 @@ function reveal(wrap, resourceKey) {
     .catch(() => {
       const note = document.createElement("div");
       note.className = "dlg-note";
-      note.textContent = I18n.t("download_gate.failed");
+      note.textContent = i18n("download_gate.failed");
       wrap.appendChild(note);
     });
 }
 
-function mount(element, items) {
-  let target = element;
+function mountTarget(element) {
+  const post = element.closest(".topic-post");
+  const contents = post?.querySelector(".topic-body .contents, .post-contents");
+  return contents || post || element.parentElement || element;
+}
 
-  if (!target || !target.isConnected) {
-    target = document.querySelector(".topic-post .cooked");
-  }
+function hasGrantHint(topicId) {
+  return document.cookie.split(";").some((part) => {
+    const [name, value] = part.trim().split("=");
+    if (name !== "dlg_hint" || !value) {
+      return false;
+    }
+    return decodeURIComponent(value)
+      .split(",")
+      .map(Number)
+      .includes(Number(topicId));
+  });
+}
+
+function ensurePlaceholder(element) {
+  const target = mountTarget(element);
 
   if (!target || target.querySelector("." + WRAP_CLASS)) {
     return;
   }
 
   const wrap = document.createElement("div");
-  wrap.className = WRAP_CLASS;
+  wrap.className = `${WRAP_CLASS} dlg-ad-isolated dlg-placeholder`;
+
+  const actions = document.createElement("div");
+  actions.className = "dlg-actions";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-primary dlg-trigger";
+  button.disabled = true;
+  button.textContent = i18n("download_gate.button");
+  actions.appendChild(button);
+  wrap.appendChild(actions);
+  target.appendChild(wrap);
+}
+
+function mount(element, items) {
+  const target = mountTarget(element);
+  const existing = target?.querySelector("." + WRAP_CLASS);
+
+  if (!target || (existing && !existing.classList.contains("dlg-placeholder"))) {
+    return;
+  }
+
+  const wrap = existing || document.createElement("div");
+  if (existing) {
+    wrap.classList.remove("dlg-placeholder");
+    wrap.replaceChildren();
+  } else {
+    wrap.className = `${WRAP_CLASS} dlg-ad-isolated`;
+  }
 
   const actions = document.createElement("div");
   actions.className = "dlg-actions";
@@ -155,7 +220,10 @@ function mount(element, items) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-primary dlg-trigger";
-    button.textContent = item.label || I18n.t("download_gate.button");
+    button.textContent = item.label || i18n("download_gate.button");
+    if (item.file_name) {
+      button.title = item.file_name;
+    }
     button.addEventListener("click", () => reveal(wrap, item.resource_key));
     actions.appendChild(button);
   });
@@ -174,6 +242,8 @@ function tryMount(element, topicId) {
 
       if (items.length) {
         mount(element, items);
+      } else {
+        mountTarget(element)?.querySelector(".dlg-placeholder")?.remove();
       }
     })
     .catch(() => {});
@@ -185,7 +255,7 @@ export default {
   initialize() {
     const claiming = claimFromHash();
 
-    withPluginApi("1.0", (api) => {
+    withPluginApi((api) => {
       api.decorateCookedElement(
         (element, helper) => {
           const post = helper.model;
@@ -198,6 +268,10 @@ export default {
 
           if (!topicId) {
             return;
+          }
+
+          if (hasGrantHint(topicId)) {
+            ensurePlaceholder(element);
           }
 
           claiming.then(() => tryMount(element, topicId));

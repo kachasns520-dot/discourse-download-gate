@@ -2,7 +2,7 @@
 
 class CreateDownloadGateTables < ActiveRecord::Migration[8.1]
   def change
-    create_table :download_gate_resources do |t|
+    create_table :download_gate_resources, if_not_exists: true do |t|
       t.string :resource_key, null: false
       t.integer :topic_id
       t.string :title
@@ -13,11 +13,11 @@ class CreateDownloadGateTables < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :download_gate_resources, :resource_key, unique: true
-    add_index :download_gate_resources, :topic_id
-    add_index :download_gate_resources, :status
+    add_index :download_gate_resources, :resource_key, unique: true, if_not_exists: true
+    add_index :download_gate_resources, :topic_id, if_not_exists: true
+    add_index :download_gate_resources, :status, if_not_exists: true
 
-    create_table :download_gate_mirrors do |t|
+    create_table :download_gate_mirrors, if_not_exists: true do |t|
       t.integer :resource_id, null: false
       t.string :provider, null: false
       t.string :label
@@ -31,11 +31,11 @@ class CreateDownloadGateTables < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :download_gate_mirrors, :resource_id
-    add_index :download_gate_mirrors, :status
-    add_index :download_gate_mirrors, :expires_at
+    add_index :download_gate_mirrors, :resource_id, if_not_exists: true
+    add_index :download_gate_mirrors, :status, if_not_exists: true
+    add_index :download_gate_mirrors, :expires_at, if_not_exists: true
 
-    create_table :download_gate_events do |t|
+    create_table :download_gate_events, if_not_exists: true do |t|
       t.integer :resource_id
       t.integer :mirror_id
       t.integer :topic_id
@@ -47,8 +47,8 @@ class CreateDownloadGateTables < ActiveRecord::Migration[8.1]
       t.datetime :created_at, null: false
     end
 
-    add_index :download_gate_events, :resource_id
-    add_index :download_gate_events, :created_at
-    add_index :download_gate_events, :kind
+    add_index :download_gate_events, :resource_id, if_not_exists: true
+    add_index :download_gate_events, :created_at, if_not_exists: true
+    add_index :download_gate_events, :kind, if_not_exists: true
   end
 end

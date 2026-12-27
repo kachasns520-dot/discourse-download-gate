@@ -4,11 +4,11 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
-import { ajax } from "discourse/lib/ajax";
-import { i18n } from "discourse-i18n";
 import  AdminConfigAreaCard from "discourse/admin/components/admin-config-area-card";
 import  BackButton from "discourse/components/back-button";
+import { ajax } from "discourse/lib/ajax";
 import  DPageSubheader from "discourse/ui-kit/d-page-subheader";
+import { i18n } from "discourse-i18n";
 
 const PROVIDERS = [
   "baidu",
@@ -101,7 +101,7 @@ export default class DownloadGateForm extends Component {
         this.topicTitle = "";
         this.error = i18n("download_gate.admin.topic_not_found");
       }
-    } catch (e) {
+    } catch {
       this.error = i18n("download_gate.admin.topic_not_found");
     }
   }
@@ -191,7 +191,7 @@ export default class DownloadGateForm extends Component {
         e?.errors || e?.responseJSON?.errors || e?.jqXHR?.responseJSON?.errors;
 
       this.error = Array.isArray(errors)
-        ? errors.join("，")
+        ? errors.join(", ")
         : i18n("download_gate.admin.save_failed");
     } finally {
       this.saving = false;
@@ -221,10 +221,10 @@ export default class DownloadGateForm extends Component {
           <label class="control-label">{{i18n "download_gate.admin.fields.key"}}</label>
           <div class="controls">
             <input
-              type="text"
               class="input-large"
-              value={{this.resourceKey}}
               placeholder="ive-after-like-4k"
+              type="text"
+              value={{this.resourceKey}}
               {{on "change" (fn this.onField "resourceKey")}}
             />
             <p class="help">{{i18n "download_gate.admin.fields.key_help"}}</p>
@@ -235,15 +235,15 @@ export default class DownloadGateForm extends Component {
           <label class="control-label">{{i18n "download_gate.admin.fields.topic"}}</label>
           <div class="controls download-gate-topic">
             <input
-              type="text"
               class="input-large"
-              value={{this.topicQuery}}
               placeholder={{i18n "download_gate.admin.fields.topic_placeholder"}}
+              type="text"
+              value={{this.topicQuery}}
               {{on "change" (fn this.onField "topicQuery")}}
             />
             <button
-              type="button"
               class="btn btn-default"
+              type="button"
               {{on "click" this.lookupTopic}}
             >{{i18n "download_gate.admin.fields.lookup"}}</button>
           </div>
@@ -259,8 +259,8 @@ export default class DownloadGateForm extends Component {
           <label class="control-label">{{i18n "download_gate.admin.fields.title"}}</label>
           <div class="controls">
             <input
-              type="text"
               class="input-large"
+              type="text"
               value={{this.title}}
               {{on "change" (fn this.onField "title")}}
             />
@@ -298,8 +298,8 @@ export default class DownloadGateForm extends Component {
       </AdminConfigAreaCard>
 
       <AdminConfigAreaCard
-        @translatedHeading={{i18n "download_gate.admin.section_mirrors"}}
         @translatedDescription={{i18n "download_gate.admin.section_mirrors_help"}}
+        @translatedHeading={{i18n "download_gate.admin.section_mirrors"}}
       >
         <:content>
         {{#each this.mirrors as |mirror index|}}
@@ -315,39 +315,39 @@ export default class DownloadGateForm extends Component {
             </select>
 
             <input
-              type="text"
               class="input-medium"
               placeholder={{i18n "download_gate.admin.fields.mirror_label"}}
+              type="text"
               value={{mirror.label}}
               {{on "change" (fn this.updateMirror index "label")}}
             />
 
             <input
-              type="url"
               class="input-large"
               placeholder="https://..."
+              type="url"
               value={{mirror.url}}
               {{on "change" (fn this.updateMirror index "url")}}
             />
 
             <input
-              type="text"
               class="input-small"
               placeholder={{i18n "download_gate.admin.fields.code"}}
+              type="text"
               value={{mirror.code}}
               {{on "change" (fn this.updateMirror index "code")}}
             />
 
             <input
-              type="date"
               class="input-small"
+              type="date"
               value={{mirror.expires_at}}
               {{on "change" (fn this.updateMirror index "expires_at")}}
             />
 
             <button
-              type="button"
               class="btn btn-danger btn-small"
+              type="button"
               {{on "click" (fn this.removeMirror index)}}
             >{{i18n "download_gate.admin.remove"}}</button>
           </div>
@@ -356,8 +356,8 @@ export default class DownloadGateForm extends Component {
         {{/each}}
 
         <button
-          type="button"
           class="btn btn-default download-gate-add-mirror"
+          type="button"
           {{on "click" this.addMirror}}
         >{{i18n "download_gate.admin.add_mirror"}}</button>
         </:content>
@@ -369,13 +369,13 @@ export default class DownloadGateForm extends Component {
 
       <div class="download-gate-form-actions">
         <button
-          type="submit"
           class="btn btn-primary"
           disabled={{this.saving}}
+          type="submit"
         >{{i18n "download_gate.admin.save"}}</button>
         <button
-          type="button"
           class="btn btn-default"
+          type="button"
           {{on "click" this.cancel}}
         >{{i18n "download_gate.admin.cancel"}}</button>
       </div>

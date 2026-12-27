@@ -23,7 +23,7 @@ module DiscourseDownloadGate
           topic_id = row["topic_id"].to_i
 
           if key.blank? || topic_id <= 0
-            errors << "第 #{line} 行：resource_key 或 topic_id 为空"
+            errors << I18n.t("download_gate.admin.import_errors.missing_fields", line: line)
             next
           end
 
@@ -51,7 +51,7 @@ module DiscourseDownloadGate
             end
             is_new ? created += 1 : updated += 1
           rescue ActiveRecord::RecordInvalid => e
-            errors << "第 #{line} 行：#{e.record.errors.full_messages.join("，")}"
+            errors << I18n.t("download_gate.admin.import_errors.invalid_row", line: line, message: e.record.errors.full_messages.join(", "))
           end
         end
 

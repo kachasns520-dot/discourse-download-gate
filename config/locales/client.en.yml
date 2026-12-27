@@ -1,14 +1,29 @@
 en:
   js:
     download_gate:
-      button: "Download"
+      button: "Resource download (cloud drive)"
       open: "Open"
       copy: "Copy code"
       copied: "Copied"
+      copy_failed: "Copy failed"
+      manual_copy: "Please copy manually: %{code}"
       code_label: "Code: "
       empty: "No link available"
       failed: "Failed, try again later"
   admin_js:
+    admin:
+      site_settings:
+        download_gate_enabled: "Enable download gate"
+        download_gate_secret: "Shared secret (must match WordPress, at least 32 characters)"
+        download_gate_token_ttl_seconds: "Jump token TTL (seconds)"
+        download_gate_session_ttl_minutes: "Button session TTL (minutes)"
+        download_gate_max_reveals_per_session: "Max downloads per session"
+        download_gate_max_reveals_per_resource_hour: "Max downloads per resource per hour"
+        download_gate_require_login: "Require login to download"
+        download_gate_button_label: "Default button label (empty uses localized label)"
+        download_gate_landing_topics: "Random landing topic pool"
+        download_gate_fallback_topic_id: "Fallback landing topic ID"
+        download_gate_ticket_ttl_seconds: "Short code TTL (seconds)"
     download_gate:
       providers:
         baidu: "Baidu Pan"
@@ -23,6 +38,7 @@ en:
       admin:
         title: "Download gate"
         description: "Manage resources and mirror links."
+        entry: "Download resources"
         export: "Export CSV"
         events:
           title: "Audit log"

@@ -4,13 +4,13 @@ import  DownloadGateList from "../../../../components/download-gate-list.gjs";
 
 export default <template>
   <DPageSubheader
-    @titleLabel={{i18n "download_gate.admin.title"}}
     @descriptionLabel={{i18n "download_gate.admin.description"}}
+    @titleLabel={{i18n "download_gate.admin.title"}}
   >
     <:actions as |actions|>
       <actions.Primary
-        @label="download_gate.admin.new"
         @icon="plus"
+        @label="download_gate.admin.new"
         @route="adminPlugins.show.download-gate.new"
       />
     </:actions>

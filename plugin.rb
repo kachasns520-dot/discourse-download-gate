@@ -2,9 +2,9 @@
 
 # name: discourse-download-gate
 # about: 来源凭证门禁与帖子内下载入口
-# version: 1.0
+# version: 1.0.0
 # authors: kpann
-# required_version: 3.2.0
+# required_version: 2026.10.0
 
 enabled_site_setting :download_gate_enabled
 register_asset "stylesheets/download-gate.scss"
@@ -16,6 +16,7 @@ module ::DiscourseDownloadGate
   PLUGIN_NAME = "discourse-download-gate"
 end
 
+require_relative "lib/discourse_download_gate/secret"
 require_relative "lib/discourse_download_gate/token"
 require_relative "lib/discourse_download_gate/cipher"
 require_relative "lib/discourse_download_gate/session_store"

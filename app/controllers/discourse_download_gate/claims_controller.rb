@@ -16,10 +16,6 @@ module DiscourseDownloadGate
       resource = DownloadGateResource.active.find_by(resource_key: payload["r"].to_s)
       return render json: { ok: false, error: "not_found" }, status: :not_found if resource.nil?
 
-      if SiteSetting.download_gate_require_login && current_user.nil?
-        return render json: { ok: false, error: "login_required" }, status: :forbidden
-      end
-
       remaining = payload["exp"].to_i - Time.current.to_i + 60
       jti_key = "dlg:jti:#{payload["jti"]}"
       unless Discourse.redis.set(jti_key, "1", nx: true, ex: [remaining, 1].max)
@@ -27,18 +23,21 @@ module DiscourseDownloadGate
       end
 
       sid = DiscourseDownloadGate::SessionStore.create(resource.resource_key, landing_topic_id: resource.topic_id)
+      set_download_hint_cookie(resource.topic_id)
       expires_at = SiteSetting.download_gate_session_ttl_minutes.to_i.minutes.from_now
 
+      secure_cookie = request.ssl? || SiteSetting.force_https
       cookies.encrypted[:dlg_sid] = {
         value: sid,
         httponly: true,
-        secure: request.ssl?,
+        secure: secure_cookie,
         same_site: :lax,
         expires: expires_at,
       }
       cookies[:_bypass_cache] = {
         value: "1",
         httponly: true,
+        secure: secure_cookie,
         same_site: :lax,
         expires: expires_at,
       }

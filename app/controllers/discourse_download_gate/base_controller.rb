@@ -6,12 +6,19 @@ module DiscourseDownloadGate
 
     skip_before_action :verify_authenticity_token
     before_action :ensure_enabled
+    before_action :ensure_download_login
     before_action :ensure_same_origin
 
     private
 
     def ensure_enabled
       raise Discourse::NotFound unless SiteSetting.download_gate_enabled
+    end
+
+    def ensure_download_login
+      return unless SiteSetting.download_gate_require_login
+
+      raise Discourse::InvalidAccess if current_user.nil?
     end
 
     def ensure_same_origin
@@ -28,10 +35,13 @@ module DiscourseDownloadGate
     end
 
     def verify_hmac_signature!
+      secret = DiscourseDownloadGate::Secret.hmac_secret
+      raise Discourse::InvalidAccess if secret.blank?
+
       body = request.raw_post
       given = request.headers["X-DLG-Signature"].to_s
-      expected =
-        OpenSSL::HMAC.hexdigest("SHA256", SiteSetting.download_gate_secret.to_s, body)
+      canonical = [request.request_method, request.path, request.query_string, body].join("\n")
+      expected = OpenSSL::HMAC.hexdigest("SHA256", secret, canonical)
 
       return if given.present? && ActiveSupport::SecurityUtils.secure_compare(given, expected)
 
@@ -44,6 +54,23 @@ module DiscourseDownloadGate
 
     def grants
       @grants ||= DiscourseDownloadGate::SessionStore.grants(session_id)
+    end
+
+    def set_download_hint_cookie(topic_id)
+      return if topic_id.blank?
+
+      ids = cookies[:dlg_hint].to_s.split(",").map(&:to_i).select { |value| value > 0 }
+      ids << topic_id.to_i
+      ids.uniq!
+      expires_at = SiteSetting.download_gate_session_ttl_minutes.to_i.minutes.from_now
+
+      cookies[:dlg_hint] = {
+        value: ids.join(","),
+        httponly: false,
+        secure: request.ssl? || SiteSetting.force_https,
+        same_site: :lax,
+        expires: expires_at,
+      }
     end
 
     def ip_hash

@@ -28,10 +28,13 @@ plugins:
     type: list
     list_type: simple
     default: ""
+  download_gate_fallback_topic_id:
+    default: 0
+    min: 0
   download_gate_ticket_ttl_seconds:
     default: 300
     min: 60
     max: 1800
   download_gate_button_label:
-    default: "下载"
+    default: ""
     client: true

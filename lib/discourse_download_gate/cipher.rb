@@ -3,8 +3,7 @@
 module DiscourseDownloadGate
   module Cipher
     def self.key
-      raw = SiteSetting.download_gate_secret.presence || Rails.application.secret_key_base
-      OpenSSL::Digest::SHA256.digest(raw)[0, 32]
+      DiscourseDownloadGate::Secret.encryption_key
     end
 
     def self.encryptor

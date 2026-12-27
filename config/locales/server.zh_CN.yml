@@ -1,15 +1,26 @@
 zh_CN:
   download_gate:
+    button: "资料下载（网盘中转）"
+    default_label: "网盘"
+    errors:
+      invalid_code: "链接无效或已过期，请回到下载页重新点击。"
+      resource_unavailable: "资源暂不可用。"
+      no_landing_topic: "没有可用的落地帖子。"
+      login_required: "请先登录后再下载。"
     admin:
       title: "下载门禁"
+      import_errors:
+        missing_fields: "第 %{line} 行：resource_key 或 topic_id 为空"
+        invalid_row: "第 %{line} 行：%{message}"
   site_settings:
     download_gate_enabled: "启用下载门禁"
-    download_gate_secret: "共享密钥（必须和 WP 端一致）"
+    download_gate_secret: "共享密钥（必须和 WP 端一致，至少 32 个字符）"
     download_gate_token_ttl_seconds: "跳转 token 有效期（秒）"
     download_gate_session_ttl_minutes: "按钮会话有效期（分钟）"
     download_gate_max_reveals_per_session: "单个会话最多下载次数"
     download_gate_max_reveals_per_resource_hour: "单个资源每小时最多下载次数"
     download_gate_require_login: "只允许登录用户下载"
-    download_gate_button_label: "默认按钮文字"
+    download_gate_button_label: "默认按钮文字（留空使用本地化文案）"
     download_gate_landing_topics: "随机落地帖子池（多个帖子 ID）"
+    download_gate_fallback_topic_id: "兜底落地帖子 ID"
     download_gate_ticket_ttl_seconds: "短码有效期（秒）"

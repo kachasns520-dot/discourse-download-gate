@@ -10,8 +10,9 @@ RSpec.describe "Download gate remaining behaviors" do
     SiteSetting.download_gate_landing_topics = topic.id.to_s
   end
 
-  def sign(body)
-    OpenSSL::HMAC.hexdigest("SHA256", SiteSetting.download_gate_secret, body)
+  def sign(path, body)
+    canonical = ["POST", path, "", body].join("\n")
+    OpenSSL::HMAC.hexdigest("SHA256", SiteSetting.download_gate_secret, canonical)
   end
 
   def post_signed(path, body)
@@ -21,7 +22,7 @@ RSpec.describe "Download gate remaining behaviors" do
            "Content-Type" => "application/json",
            "Accept" => "application/json",
            "X-Requested-With" => "XMLHttpRequest",
-           "X-DLG-Signature" => sign(body),
+           "X-DLG-Signature" => sign(path, body),
          }
   end
 

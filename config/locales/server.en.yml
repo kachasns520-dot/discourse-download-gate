@@ -1,16 +1,26 @@
 en:
   download_gate:
+    button: "Resource download (cloud drive)"
+    default_label: "Cloud drive"
+    errors:
+      invalid_code: "This link is invalid or has expired. Please return to the download page and try again."
+      resource_unavailable: "This resource is temporarily unavailable."
+      no_landing_topic: "No available landing page was found."
+      login_required: "Please sign in to download."
     admin:
       title: "Download gate"
+      import_errors:
+        missing_fields: "Row %{line}: resource_key or topic_id is empty"
+        invalid_row: "Row %{line}: %{message}"
   site_settings:
     download_gate_enabled: "Enable download gate"
-    download_gate_secret: "Shared secret (must match WordPress)"
+    download_gate_secret: "Shared secret (must match WordPress, at least 32 characters)"
     download_gate_token_ttl_seconds: "Jump token TTL (seconds)"
     download_gate_session_ttl_minutes: "Button session TTL (minutes)"
     download_gate_max_reveals_per_session: "Max downloads per session"
     download_gate_max_reveals_per_resource_hour: "Max downloads per resource per hour"
-    download_gate_max_reveals_per_resource_hour: "Max downloads per resource per hour"
     download_gate_require_login: "Require login to download"
-    download_gate_button_label: "Default button label"
+    download_gate_button_label: "Default button label (empty uses localized label)"
     download_gate_landing_topics: "Random landing topic pool"
+    download_gate_fallback_topic_id: "Fallback landing topic ID"
     download_gate_ticket_ttl_seconds: "Short code TTL (seconds)"

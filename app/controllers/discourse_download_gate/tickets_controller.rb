@@ -2,11 +2,13 @@
 
 module DiscourseDownloadGate
   class TicketsController < BaseController
+    skip_before_action :ensure_download_login
     skip_before_action :ensure_same_origin
     before_action :verify_hmac_signature!
 
     def create
       payload = JSON.parse(request.raw_post)
+      return render json: { ok: false, error: "invalid_json" }, status: :bad_request unless payload.is_a?(Hash)
 
       unless fresh_request?(payload)
         return render json: { ok: false, error: "stale_request" }, status: :unauthorized
@@ -37,7 +39,7 @@ module DiscourseDownloadGate
       return false if ts <= 0 || nonce.blank?
       return false if (Time.current.to_i - ts).abs > 300
 
-      Discourse.redis.set("dlg:nonce:ticket:#{nonce}", "1", nx: true, ex: 600)
+      Discourse.redis.set("dlg:nonce:#{nonce}", "1", nx: true, ex: 600)
     end
   end
 end

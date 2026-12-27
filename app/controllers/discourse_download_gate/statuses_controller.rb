@@ -22,11 +22,14 @@ module DiscourseDownloadGate
           .reorder(nil)
           .distinct
 
+      label = SiteSetting.download_gate_button_label.presence || I18n.t("download_gate.button")
+
       items =
         resources.map do |resource|
           {
             resource_key: resource.resource_key,
-            label: resource.file_name.presence || resource.title.presence || SiteSetting.download_gate_button_label,
+            label: label,
+            file_name: resource.file_name.presence,
           }
         end
 

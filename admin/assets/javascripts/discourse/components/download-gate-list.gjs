@@ -194,26 +194,26 @@ export default class DownloadGateList extends Component {
   <template>
     <div class="download-gate-toolbar">
       <input
-        type="search"
         class="input-large"
         placeholder={{i18n "download_gate.admin.search"}}
+        type="search"
         value={{this.query}}
         {{on "input" this.onQuery}}
       />
       <a
         class="btn btn-default download-gate-export"
         href="/dl/admin/export"
-        target="_blank"
         rel="noopener noreferrer"
+        target="_blank"
       >{{i18n "download_gate.admin.export"}}</a>
     </div>
 
     <div class="download-gate-filters">
       {{#each this.filterOptions as |option|}}
         <button
-          type="button"
           class="btn btn-default download-gate-filter"
           disabled={{option.active}}
+          type="button"
           {{on "click" (fn this.setFilter option.id)}}
         >
           {{option.label}}
@@ -244,8 +244,8 @@ export default class DownloadGateList extends Component {
                 {{#if row.topic}}
                   <a
                     href={{row.topic.url}}
-                    target="_blank"
                     rel="noopener noreferrer"
+                    target="_blank"
                   >{{row.topic.title}}</a>
                 {{else}}
                   <span class="download-gate-muted">#{{row.topic_id}}</span>
@@ -258,20 +258,20 @@ export default class DownloadGateList extends Component {
               </td>
               <td class="download-gate-actions">
                 <button
-                  type="button"
                   class="btn btn-default btn-small"
+                  type="button"
                   {{on "click" (fn this.edit row.id)}}
                 >{{i18n "download_gate.admin.edit"}}</button>
                 <button
-                  type="button"
                   class="btn btn-default btn-small"
                   disabled={{row.busy}}
+                  type="button"
                   {{on "click" (fn this.toggle row)}}
                 >{{row.toggleLabel}}</button>
                 <button
-                  type="button"
                   class="btn btn-danger btn-small"
                   disabled={{row.busy}}
+                  type="button"
                   {{on "click" (fn this.remove row)}}
                 >{{i18n "download_gate.admin.delete"}}</button>
               </td>
@@ -287,10 +287,10 @@ export default class DownloadGateList extends Component {
 
     <div class="download-gate-events">
       <button
-        type="button"
         class="btn btn-default download-gate-events-toggle"
+        type="button"
         {{on "click" this.toggleEvents}}
-      >{{i18n "download_gate.admin.events.title"}}（{{this.eventTotal}}）</button>
+      >{{i18n "download_gate.admin.events.title"}} ({{this.eventTotal}})</button>
 
       {{#if this.showEvents}}
         {{#if this.events.length}}
@@ -317,8 +317,8 @@ export default class DownloadGateList extends Component {
           </tbody>
         </table>
         <button
-          type="button"
           class="btn btn-danger btn-small download-gate-clear-events"
+          type="button"
           {{on "click" this.clearEvents}}
         >{{i18n "download_gate.admin.events.clear"}}</button>
       {{else}}
